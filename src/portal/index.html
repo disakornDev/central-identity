@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MBAX Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=Spline+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#0d0f0e; --panel:#151917; --panel2:#1c2220; --line:#2a322e;
+    --txt:#e8ece9; --mut:#8a958f; --dim:#5f6a64;
+    --acc:#b6f24a; --acc-d:#0f1a08;
+    --fb:#378add; --tt:#d4537e;
+    --danger:#e2705a; --ok:#5dcaa5;
+    --mono:'IBM Plex Mono',monospace; --sans:'Spline Sans',sans-serif; --head:'Bricolage Grotesque',sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--sans);font-size:15px;line-height:1.6;
+    background-image:radial-gradient(circle at 18% -10%, #18241a 0%, transparent 45%);min-height:100vh}
+  .wrap{max-width:920px;margin:0 auto;padding:40px 22px 80px}
+  header{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+  h1{font-family:var(--head);font-weight:700;font-size:30px;letter-spacing:-.02em;margin:0}
+  .tag{font-family:var(--mono);font-size:12px;color:var(--acc);border:1px solid var(--line);padding:2px 8px;border-radius:999px}
+  .sub{color:var(--mut);margin:0 0 30px;font-size:14px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px}
+  .panel h2{font-family:var(--head);font-weight:500;font-size:16px;margin:0 0 14px;letter-spacing:-.01em}
+  label{display:block;font-size:12px;color:var(--mut);margin:0 0 5px;font-family:var(--mono)}
+  input{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+    padding:10px 12px;border-radius:9px;font-family:var(--mono);font-size:14px}
+  input:focus{outline:none;border-color:var(--acc)}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .row>div{flex:1;min-width:160px}
+  button{font-family:var(--sans);font-weight:600;font-size:14px;border:none;border-radius:9px;
+    padding:10px 16px;cursor:pointer;background:var(--acc);color:var(--acc-d);transition:transform .08s,filter .15s}
+  button:hover{filter:brightness(1.08)} button:active{transform:translateY(1px)}
+  button.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+  button.ghost:hover{border-color:var(--acc)}
+  .quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .quick button{font-family:var(--mono);font-weight:400;font-size:12px;padding:6px 11px}
+  .hidden{display:none}
+  .who{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+  .who .name{font-family:var(--head);font-size:18px;font-weight:500}
+  .scope{font-family:var(--mono);font-size:12px;color:var(--acc);border:1px solid var(--line);padding:3px 9px;border-radius:999px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .chip{font-family:var(--mono);font-size:11.5px;color:var(--mut);background:var(--panel2);border:1px solid var(--line);padding:3px 8px;border-radius:6px}
+  .apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+  .app{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;transition:border-color .15s}
+  .app:hover{border-color:var(--acc)}
+  .app .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:8px;vertical-align:middle}
+  .app .nm{font-family:var(--head);font-weight:500;font-size:16px}
+  .app .ep{font-family:var(--mono);font-size:11.5px;color:var(--dim);margin-top:6px}
+  .empty{color:var(--dim);font-size:13px;font-family:var(--mono)}
+  pre{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;
+    font-family:var(--mono);font-size:12.5px;color:var(--txt);margin:10px 0 0;max-height:340px}
+  .res-head{display:flex;align-items:center;gap:10px;margin-top:14px}
+  .badge{font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:6px;border:1px solid var(--line)}
+  .badge.ok{color:var(--ok);border-color:#244} .badge.err{color:var(--danger);border-color:#533}
+  .err-banner{color:var(--danger);font-size:13px;font-family:var(--mono);margin-top:10px;min-height:18px}
+  .foot{color:var(--dim);font-size:12px;margin-top:22px;font-family:var(--mono);line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>MBAX&nbsp;Portal</h1><span class="tag">single&nbsp;login&nbsp;·&nbsp;RBAC&nbsp;·&nbsp;scope</span>
+  </header>
+  <p class="sub">login ครั้งเดียวที่ core → token ใช้ได้ทุก project · แต่ละ service validate token + enforce สิทธิ์ของตัวเอง</p>
+
+  <!-- LOGIN -->
+  <section class="panel" id="login">
+    <h2>เข้าสู่ระบบ</h2>
+    <div class="row">
+      <div><label>username</label><input id="u" value="admin" /></div>
+      <div><label>password</label><input id="p" type="password" value="password123" /></div>
+    </div>
+    <div style="margin-top:14px"><button onclick="doLogin()">Login</button></div>
+    <div class="quick">
+      <button class="ghost" onclick="fill('admin')">admin (ALL · ทุก app)</button>
+      <button class="ghost" onclick="fill('manager_sales')">manager_sales (facebook · Sales)</button>
+      <button class="ghost" onclick="fill('editor_mkt')">editor_mkt (tiktok · Marketing)</button>
+    </div>
+    <div class="err-banner" id="loginErr"></div>
+  </section>
+
+  <!-- SESSION -->
+  <section class="panel hidden" id="session">
+    <div class="who">
+      <div><span class="name" id="who"></span></div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <span class="scope" id="scope"></span>
+        <button class="ghost" onclick="logout()">Logout</button>
+      </div>
+    </div>
+    <div style="margin-top:14px"><label>roles</label><div class="chips" id="roles"></div></div>
+    <div style="margin-top:12px"><label>permissions ใน token</label><div class="chips" id="perms"></div></div>
+  </section>
+
+  <!-- APPS -->
+  <section class="panel hidden" id="appsPanel">
+    <h2>Apps ที่คุณเข้าได้</h2>
+    <div class="apps" id="apps"></div>
+    <p class="empty" id="appsEmpty"></p>
+  </section>
+
+  <!-- PROBE -->
+  <section class="panel hidden" id="probePanel">
+    <h2>ทดสอบเรียก service</h2>
+    <div class="row">
+      <button class="ghost" onclick="probe('http://localhost:4001/posts','facebook /posts')">GET facebook /posts</button>
+      <button class="ghost" onclick="probe('http://localhost:4002/videos','tiktok /videos')">GET tiktok /videos</button>
+    </div>
+    <p class="empty" style="margin-top:10px">ลองด้วย manager_sales: facebook เห็นเฉพาะ Sales · tiktok จะได้ 403 (ไม่มีสิทธิ์)</p>
+    <div id="result"></div>
+  </section>
+
+  <div class="foot">
+    core → :4000 &nbsp;·&nbsp; facebook → :4001 &nbsp;·&nbsp; tiktok → :4002 &nbsp;·&nbsp; portal → :8080<br />
+    prototype: in-prod ทุกตัวอยู่หลัง Nginx โดเมนเดียว · token = shared JWT (HS256)
+  </div>
+</div>
+
+<script>
+  const CORE = 'http://localhost:4000';
+  const APP_ENDPOINT = { facebook:'/posts', tiktok:'/videos' };
+  const DOT = { facebook:'#378add', tiktok:'#d4537e' };
+  let token = null;
+
+  const $ = (id) => document.getElementById(id);
+  function fill(name){ $('u').value = name; $('p').value = 'password123'; }
+
+  async function doLogin(){
+    $('loginErr').textContent = '';
+    try{
+      const r = await fetch(CORE + '/auth/login', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ username:$('u').value, password:$('p').value })
+      });
+      const data = await r.json();
+      if(!r.ok){ $('loginErr').textContent = data?.error?.message || 'login ไม่สำเร็จ'; return; }
+      token = data.token;
+      await loadSession();
+    }catch(e){ $('loginErr').textContent = 'เชื่อมต่อ core ไม่ได้ (รัน npm run dev แล้วหรือยัง?)'; }
+  }
+
+  async function loadSession(){
+    const me = await api(CORE + '/me');
+    $('who').textContent = me.name + '  ·  @' + me.username;
+    $('scope').textContent = 'scope: ' + me.scope.level + (me.scope.orgUnitName ? ' ('+me.scope.orgUnitName+')' : '');
+    $('roles').innerHTML = me.roles.map(r=>`<span class="chip">${r}</span>`).join('') || '<span class="empty">— ไม่มี role —</span>';
+    $('perms').innerHTML = me.perms.map(p=>`<span class="chip">${p}</span>`).join('') || '<span class="empty">— ไม่มี permission —</span>';
+
+    const { apps } = await api(CORE + '/apps');
+    const box = $('apps');
+    box.innerHTML = apps.map(a=>`
+      <div class="app" onclick='openApp(${JSON.stringify(a)})'>
+        <div><span class="dot" style="background:${DOT[a.key]||'#888'}"></span><span class="nm">${a.name}</span></div>
+        <div class="ep">${a.url}${APP_ENDPOINT[a.key]||''}</div>
+      </div>`).join('');
+    $('appsEmpty').textContent = apps.length ? '' : 'คุณยังไม่มีสิทธิ์เข้า app ใดเลย';
+
+    show(['session','appsPanel','probePanel']); hide(['login']);
+  }
+
+  function openApp(a){ probe(a.url + (APP_ENDPOINT[a.key]||''), a.name); }
+
+  async function probe(url, label){
+    const res = $('result');
+    try{
+      const r = await fetch(url, { headers:{ Authorization:'Bearer '+token } });
+      const data = await r.json();
+      const cls = r.ok ? 'ok' : 'err';
+      res.innerHTML = `<div class="res-head"><span class="badge ${cls}">${r.status}</span>
+        <span style="font-family:var(--mono);font-size:12px;color:var(--mut)">${label}</span></div>
+        <pre>${escapeHtml(JSON.stringify(data, null, 2))}</pre>`;
+    }catch(e){ res.innerHTML = `<div class="err-banner">เรียก ${label} ไม่ได้</div>`; }
+  }
+
+  async function api(url){
+    const r = await fetch(url, { headers:{ Authorization:'Bearer '+token } });
+    if(!r.ok) throw new Error('api '+r.status);
+    return r.json();
+  }
+
+  function logout(){ token=null; show(['login']); hide(['session','appsPanel','probePanel']); $('result').innerHTML=''; }
+  function show(ids){ ids.forEach(i=>$(i).classList.remove('hidden')); }
+  function hide(ids){ ids.forEach(i=>$(i).classList.add('hidden')); }
+  function escapeHtml(s){ return s.replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+</script>
+</body>
+</html>

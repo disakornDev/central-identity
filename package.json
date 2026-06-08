@@ -1,0 +1,36 @@
+{
+  "name": "mbax-prototype",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Prototype: central identity (core) + project backends (facebook, tiktok) behind one entry, single login + RBAC + data scope",
+  "scripts": {
+    "db:push": "drizzle-kit push",
+    "db:seed": "tsx src/db/seed.ts",
+    "db:reset": "npm run db:push && npm run db:seed",
+    "dev:core": "tsx watch src/core/server.ts",
+    "dev:facebook": "tsx watch src/facebook/server.ts",
+    "dev:tiktok": "tsx watch src/tiktok/server.ts",
+    "dev:portal": "tsx watch src/portal/server.ts",
+    "dev": "concurrently -n core,facebook,tiktok,portal -c blue,green,magenta,gray \"npm:dev:core\" \"npm:dev:facebook\" \"npm:dev:tiktok\" \"npm:dev:portal\""
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.13.7",
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.7",
+    "drizzle-orm": "^0.36.4",
+    "hono": "^4.6.14",
+    "jose": "^5.9.6",
+    "pg": "^8.13.1",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^22.10.2",
+    "@types/pg": "^8.11.10",
+    "concurrently": "^9.1.0",
+    "drizzle-kit": "^0.28.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
